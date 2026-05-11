@@ -19,22 +19,22 @@
 
 **Purpose**: Initialize monorepo scaffold, build configuration, and development environment.
 
-- [ ] T001 Initialize pnpm workspace with `pnpm-workspace.yaml` listing `packages/*`
-- [ ] T002 Create `tsconfig.base.json` with strict mode, ES2022 target, bundler module resolution, and path aliases for `@loadtest/*`
-- [ ] T003 [P] Create `packages/core/package.json` and `packages/core/tsconfig.json` extending base
-- [ ] T004 [P] Create `packages/engine/package.json` and `packages/engine/tsconfig.json` extending base
-- [ ] T005 [P] Create `packages/cli/package.json` and `packages/cli/tsconfig.json` extending base
-- [ ] T006 [P] Create `packages/api/package.json` and `packages/api/tsconfig.json` extending base
-- [ ] T007 [P] Create `packages/web/package.json` and `packages/web/tsconfig.json` extending base with Next.js config
-- [ ] T008 [P] Create `packages/ai/package.json` and `packages/ai/tsconfig.json` extending base
-- [ ] T009 [P] Create `packages/db/package.json` and `packages/db/tsconfig.json` extending base
-- [ ] T010 Create `vitest.workspace.ts` discovering all `packages/*/vitest.config.ts`
-- [ ] T011 [P] Create ESLint 9 flat config at `eslint.config.js` with TypeScript and Prettier integration
-- [ ] T012 [P] Create `.prettierrc` with project formatting rules
-- [ ] T013 Create `docker/docker-compose.yml` with PostgreSQL 16, Redis 7, and Jaeger services
-- [ ] T014 Add root `package.json` with workspace scripts: `build`, `test`, `lint`, `typecheck`, `format`, `dev`
-- [ ] T015 Add placeholder `src/index.ts` and `vitest.config.ts` in each package with a passing smoke test
-- [ ] T016 Verify `pnpm install && pnpm build && pnpm test && pnpm lint && pnpm typecheck` all succeed
+- [x] T001 Initialize pnpm workspace with `pnpm-workspace.yaml` listing `packages/*`
+- [x] T002 Create `tsconfig.base.json` with strict mode, ES2022 target, bundler module resolution, and path aliases for `@loadtest/*`
+- [x] T003 [P] Create `packages/core/package.json` and `packages/core/tsconfig.json` extending base
+- [x] T004 [P] Create `packages/engine/package.json` and `packages/engine/tsconfig.json` extending base
+- [x] T005 [P] Create `packages/cli/package.json` and `packages/cli/tsconfig.json` extending base
+- [x] T006 [P] Create `packages/api/package.json` and `packages/api/tsconfig.json` extending base
+- [x] T007 [P] Create `packages/web/package.json` and `packages/web/tsconfig.json` extending base with Next.js config
+- [x] T008 [P] Create `packages/ai/package.json` and `packages/ai/tsconfig.json` extending base
+- [x] T009 [P] Create `packages/db/package.json` and `packages/db/tsconfig.json` extending base
+- [x] T010 Create `vitest.workspace.ts` discovering all `packages/*/vitest.config.ts`
+- [x] T011 [P] Create ESLint 9 flat config at `eslint.config.js` with TypeScript and Prettier integration
+- [x] T012 [P] Create `.prettierrc` with project formatting rules
+- [x] T013 Create `docker/docker-compose.yml` with PostgreSQL 16, Redis 7, and Jaeger services
+- [x] T014 Add root `package.json` with workspace scripts: `build`, `test`, `lint`, `typecheck`, `format`, `dev`
+- [x] T015 Add placeholder `src/index.ts` and `vitest.config.ts` in each package with a passing smoke test
+- [x] T016 Verify `pnpm install && pnpm build && pnpm test && pnpm lint && pnpm typecheck` all succeed
 
 **Checkpoint**: Monorepo builds, lints, type-checks, and runs placeholder tests across all packages.
 
@@ -46,36 +46,36 @@
 
 **CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T017 [P] Define `Scenario` types (`ScriptLanguage`, `Protocol`, `SourceType`, `Scenario`, `ScenarioGenerationInfo`) in `packages/core/src/types/scenario.ts`
-- [ ] T018 [P] Define `TestRun` types (`TestRunStatus`, `ExecutionMode`, `TriggerType`, `TestRun`, `SummaryMetrics`) in `packages/core/src/types/test-run.ts`
-- [ ] T019 [P] Define `MetricBucket` type in `packages/core/src/types/metrics.ts`
-- [ ] T020 [P] Define `Threshold` types (`Aggregation`, `ThresholdOperator`, `Threshold`, `ThresholdResult`) in `packages/core/src/types/threshold.ts`
-- [ ] T021 [P] Define `Worker` types (`WorkerStatus`, `Worker`, `ResourceUsage`) in `packages/core/src/types/worker.ts`
-- [ ] T022 [P] Define `AIAnalysis` types (`AnalysisType`, `FindingType`, `Severity`, `AIAnalysis`, `AIFinding`) in `packages/core/src/types/ai-analysis.ts`
-- [ ] T023 [P] Define `TraceSample` type in `packages/core/src/types/trace.ts`
-- [ ] T024 [P] Define `Organization`, `User`, `OrganizationMember` types in `packages/core/src/types/identity.ts`
-- [ ] T025 [P] Define `Project`, `Environment` types in `packages/core/src/types/project.ts`
-- [ ] T026 [P] Define `Schedule`, `ApiToken`, `RunCost` types in `packages/core/src/types/operations.ts`
-- [ ] T027 Create barrel export at `packages/core/src/index.ts` re-exporting all types
-- [ ] T028 [P] Create Zod validation schemas matching all core types in `packages/core/src/schemas/`
-- [ ] T029 [P] Write type-level tests verifying Zod schemas match TypeScript types in `packages/core/src/schemas/__tests__/schema-sync.test.ts`
-- [ ] T030 Implement Drizzle schema for `organizations`, `users`, `organization_members` tables in `packages/db/src/schema/identity.ts`
-- [ ] T031 [P] Implement Drizzle schema for `projects`, `environments` tables in `packages/db/src/schema/projects.ts`
-- [ ] T032 [P] Implement Drizzle schema for `scenarios`, `scenario_sources` tables in `packages/db/src/schema/scenarios.ts`
-- [ ] T033 [P] Implement Drizzle schema for `test_runs`, `workers` tables in `packages/db/src/schema/test-runs.ts`
-- [ ] T034 [P] Implement Drizzle schema for `metric_buckets` table in `packages/db/src/schema/metrics.ts`
-- [ ] T035 [P] Implement Drizzle schema for `thresholds`, `threshold_results` tables in `packages/db/src/schema/thresholds.ts`
-- [ ] T036 [P] Implement Drizzle schema for `trace_samples` table in `packages/db/src/schema/traces.ts`
-- [ ] T037 [P] Implement Drizzle schema for `ai_analyses` table in `packages/db/src/schema/ai-analyses.ts`
-- [ ] T038 [P] Implement Drizzle schema for `schedules`, `api_tokens` tables in `packages/db/src/schema/operations.ts`
-- [ ] T039 [P] Implement Drizzle schema for `run_costs` table in `packages/db/src/schema/costs.ts`
-- [ ] T040 Create barrel export at `packages/db/src/schema/index.ts` and database connection helper in `packages/db/src/index.ts`
-- [ ] T041 Generate Drizzle migration files from schema definitions in `packages/db/src/migrations/`
-- [ ] T042 Write database migration tests: migrate up, verify tables exist, migrate down, verify cleanup in `packages/db/src/__tests__/migrations.test.ts`
-- [ ] T043 [P] Create seed data script with sample org, user, project, scenario, and test run in `packages/db/seeds/dev-seed.ts`
-- [ ] T044 [P] Write foreign key constraint tests verifying referential integrity in `packages/db/src/__tests__/constraints.test.ts`
-- [ ] T045 Add `db:migrate`, `db:migrate:down`, `db:seed`, `db:studio` scripts to `packages/db/package.json`
-- [ ] T046 Verify `docker compose up -d && pnpm db:migrate && pnpm db:seed` succeeds end-to-end
+- [x] T017 [P] Define `Scenario` types (`ScriptLanguage`, `Protocol`, `SourceType`, `Scenario`, `ScenarioGenerationInfo`) in `packages/core/src/types/scenario.ts`
+- [x] T018 [P] Define `TestRun` types (`TestRunStatus`, `ExecutionMode`, `TriggerType`, `TestRun`, `SummaryMetrics`) in `packages/core/src/types/test-run.ts`
+- [x] T019 [P] Define `MetricBucket` type in `packages/core/src/types/metrics.ts`
+- [x] T020 [P] Define `Threshold` types (`Aggregation`, `ThresholdOperator`, `Threshold`, `ThresholdResult`) in `packages/core/src/types/threshold.ts`
+- [x] T021 [P] Define `Worker` types (`WorkerStatus`, `Worker`, `ResourceUsage`) in `packages/core/src/types/worker.ts`
+- [x] T022 [P] Define `AIAnalysis` types (`AnalysisType`, `FindingType`, `Severity`, `AIAnalysis`, `AIFinding`) in `packages/core/src/types/ai-analysis.ts`
+- [x] T023 [P] Define `TraceSample` type in `packages/core/src/types/trace.ts`
+- [x] T024 [P] Define `Organization`, `User`, `OrganizationMember` types in `packages/core/src/types/identity.ts`
+- [x] T025 [P] Define `Project`, `Environment` types in `packages/core/src/types/project.ts`
+- [x] T026 [P] Define `Schedule`, `ApiToken`, `RunCost` types in `packages/core/src/types/operations.ts`
+- [x] T027 Create barrel export at `packages/core/src/index.ts` re-exporting all types
+- [x] T028 [P] Create Zod validation schemas matching all core types in `packages/core/src/schemas/`
+- [x] T029 [P] Write type-level tests verifying Zod schemas match TypeScript types in `packages/core/src/schemas/__tests__/schema-sync.test.ts`
+- [x] T030 Implement Drizzle schema for `organizations`, `users`, `organization_members` tables in `packages/db/src/schema/identity.ts`
+- [x] T031 [P] Implement Drizzle schema for `projects`, `environments` tables in `packages/db/src/schema/projects.ts`
+- [x] T032 [P] Implement Drizzle schema for `scenarios`, `scenario_sources` tables in `packages/db/src/schema/scenarios.ts`
+- [x] T033 [P] Implement Drizzle schema for `test_runs`, `workers` tables in `packages/db/src/schema/test-runs.ts`
+- [x] T034 [P] Implement Drizzle schema for `metric_buckets` table in `packages/db/src/schema/metrics.ts`
+- [x] T035 [P] Implement Drizzle schema for `thresholds`, `threshold_results` tables in `packages/db/src/schema/thresholds.ts`
+- [x] T036 [P] Implement Drizzle schema for `trace_samples` table in `packages/db/src/schema/traces.ts`
+- [x] T037 [P] Implement Drizzle schema for `ai_analyses` table in `packages/db/src/schema/ai-analyses.ts`
+- [x] T038 [P] Implement Drizzle schema for `schedules`, `api_tokens` tables in `packages/db/src/schema/operations.ts`
+- [x] T039 [P] Implement Drizzle schema for `run_costs` table in `packages/db/src/schema/costs.ts`
+- [x] T040 Create barrel export at `packages/db/src/schema/index.ts` and database connection helper in `packages/db/src/index.ts`
+- [x] T041 Generate Drizzle migration files from schema definitions in `packages/db/src/migrations/`
+- [x] T042 Write database migration tests: migrate up, verify tables exist, migrate down, verify cleanup in `packages/db/src/__tests__/migrations.test.ts`
+- [x] T043 [P] Create seed data script with sample org, user, project, scenario, and test run in `packages/db/seeds/dev-seed.ts`
+- [x] T044 [P] Write foreign key constraint tests verifying referential integrity in `packages/db/src/__tests__/constraints.test.ts`
+- [x] T045 Add `db:migrate`, `db:migrate:down`, `db:seed`, `db:studio` scripts to `packages/db/package.json`
+- [x] T046 Verify `docker compose up -d && pnpm db:migrate && pnpm db:seed` succeeds end-to-end
 
 **Checkpoint**: All 17 tables created with migrations, types compile, Zod schemas validate. Foundation ready.
 

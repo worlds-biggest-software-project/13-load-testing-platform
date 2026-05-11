@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022"],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "outDir": "dist",
+    "rootDir": "src",
+    "paths": {
+      "@loadtest/core": ["../core/src"],
+      "@loadtest/engine": ["../engine/src"],
+      "@loadtest/cli": ["../cli/src"],
+      "@loadtest/api": ["../api/src"],
+      "@loadtest/web": ["../web/src"],
+      "@loadtest/ai": ["../ai/src"],
+      "@loadtest/db": ["../db/src"]
+    }
+  },
+  "exclude": ["node_modules", "dist"]
+}

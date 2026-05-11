@@ -1,0 +1,22 @@
+export type MetricBucket = {
+  id: string;
+  test_run_id: string;
+  bucket_start: string;
+  bucket_seconds: number;
+  method?: string;
+  url_pattern?: string;
+  status_code?: number;
+  protocol: string;
+  request_count: number;
+  error_count: number;
+  avg_ms?: number;
+  p50_ms?: number;
+  p90_ms?: number;
+  p95_ms?: number;
+  p99_ms?: number;
+  min_ms?: number;
+  max_ms?: number;
+  protocol_metrics?: Record<string, unknown>;
+  active_vus?: number;
+  created_at: string;
+};
