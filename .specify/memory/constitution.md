@@ -1,26 +1,21 @@
 <!--
   Sync Impact Report
   ==================================================
-  Version change: N/A → 1.0.0 (initial ratification)
-  Modified principles: N/A (initial)
-  Added sections:
-    - Core Principles (5 principles)
-    - Technology Stack & Constraints
-    - Development Workflow & Quality Gates
-    - Governance
-  Removed sections: N/A
+  Version change: 1.0.0 → 1.1.0
+  Modified principles:
+    - I. Monorepo-First Architecture → expanded with
+      target/ directory separation rule
+  Added sections: none
+  Removed sections: none
   Templates requiring updates:
     - .specify/templates/plan-template.md ✅ no changes needed
-      (Constitution Check section is generic and references
-       this file dynamically)
+      (Project Structure section is advisory; individual plans
+       define their own structure referencing the constitution)
     - .specify/templates/spec-template.md ✅ no changes needed
-      (requirements and user stories are compatible with
-       all principles)
     - .specify/templates/tasks-template.md ✅ no changes needed
-      (phase structure and testing guidance align with
-       Principle III)
-    - .specify/templates/commands/ — directory does not exist,
-      no action required
+      (Path Conventions section already says "adjust based on
+       plan.md structure")
+    - .specify/templates/commands/ — directory does not exist
   Follow-up TODOs: none
   ==================================================
 -->
@@ -31,14 +26,21 @@
 
 ### I. Monorepo-First Architecture
 
-All packages MUST reside in a single pnpm workspace under
-`packages/`. Every package MUST declare its public API through
-a barrel export in `src/index.ts`. Shared domain types MUST
-live in `@loadtest/core` and MUST NOT be duplicated across
-packages.
+All application source code MUST reside under the `target/`
+directory. The repository root is reserved for project research,
+planning, design artifacts, and orchestration (e.g., `specs/`,
+`.specify/`, `CLAUDE.md`, research documents). No application
+source files, build configuration, or dependency manifests may
+exist at the repository root.
+
+Within `target/`, all packages MUST reside in a single pnpm
+workspace under `target/packages/`. Every package MUST declare
+its public API through a barrel export in `src/index.ts`. Shared
+domain types MUST live in `@loadtest/core` and MUST NOT be
+duplicated across packages.
 
 Cross-package imports MUST use workspace protocol references
-(`workspace:*`). A single `tsconfig.base.json` governs
+(`workspace:*`). A single `target/tsconfig.base.json` governs
 compiler settings; packages extend it without overriding
 `strict: true`.
 
@@ -181,4 +183,4 @@ rules. It supersedes conflicting guidance in any other document.
 to these principles. Complexity beyond what a principle permits
 MUST be justified in the plan's Complexity Tracking table.
 
-**Version**: 1.0.0 | **Ratified**: 2026-05-12 | **Last Amended**: 2026-05-12
+**Version**: 1.1.0 | **Ratified**: 2026-05-12 | **Last Amended**: 2026-05-12

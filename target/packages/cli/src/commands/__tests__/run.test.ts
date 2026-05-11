@@ -5,8 +5,6 @@ import {
   groupThresholds,
   parseEnvVar,
   executeRun,
-  EXIT_PASSED,
-  EXIT_THRESHOLD_FAIL,
   EXIT_ERROR,
 } from '../run.js';
 import { createProgram } from '../../index.js';

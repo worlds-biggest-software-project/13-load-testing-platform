@@ -138,7 +138,8 @@ describe('ScenarioSchema', () => {
   });
 
   it('rejects a scenario missing required field', () => {
-    const { name: _, ...missing } = validScenario;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { name: _name, ...missing } = validScenario;
     expect(() => ScenarioSchema.parse(missing)).toThrow();
   });
 
@@ -178,7 +179,8 @@ describe('TestRunSchema', () => {
   });
 
   it('rejects a test run missing required field', () => {
-    const { status: _, ...missing } = validTestRun;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { status: _status, ...missing } = validTestRun;
     expect(() => TestRunSchema.parse(missing)).toThrow();
   });
 
@@ -226,7 +228,8 @@ describe('MetricBucketSchema', () => {
   });
 
   it('rejects a metric bucket missing required field', () => {
-    const { request_count: _, ...missing } = validMetricBucket;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { request_count: _request_count, ...missing } = validMetricBucket;
     expect(() => MetricBucketSchema.parse(missing)).toThrow();
   });
 });
@@ -238,7 +241,8 @@ describe('ThresholdSchema', () => {
   });
 
   it('rejects a threshold missing required field', () => {
-    const { metric_name: _, ...missing } = validThreshold;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { metric_name: _metric_name, ...missing } = validThreshold;
     expect(() => ThresholdSchema.parse(missing)).toThrow();
   });
 
@@ -288,7 +292,8 @@ describe('OrganizationSchema', () => {
   });
 
   it('rejects an organization missing required field', () => {
-    const { slug: _, ...missing } = validOrganization;
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { slug: _slug, ...missing } = validOrganization;
     expect(() => OrganizationSchema.parse(missing)).toThrow();
   });
 

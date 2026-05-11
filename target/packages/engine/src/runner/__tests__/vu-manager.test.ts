@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { VUManager } from '../vu-manager.js';
 import type { Stage } from '@loadtest/core';
 

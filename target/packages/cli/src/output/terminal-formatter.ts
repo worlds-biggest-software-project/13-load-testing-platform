@@ -1,6 +1,6 @@
 import type { SummaryMetrics } from '@loadtest/core';
 import type { CheckResult } from '@loadtest/core';
-import type { TestResult, ProgressData, ThresholdEvaluation } from '@loadtest/engine';
+import type { TestResult, ProgressData } from '@loadtest/engine';
 
 // ---------------------------------------------------------------------------
 // ANSI escape helpers
