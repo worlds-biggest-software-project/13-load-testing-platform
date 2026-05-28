@@ -1,6 +1,14 @@
 import { request as undiciRequest } from 'undici';
 import { performance } from 'node:perf_hooks';
 import type { HTTPTimingData } from './http-timings.js';
+import { TraceInjector } from '../tracing/trace-injector.js';
+
+export type HTTPClientConfig = {
+  timeout?: number;
+  followRedirects?: boolean;
+  maxRedirects?: number;
+  tracing?: { enabled: boolean; sampleRate: number };
+};
 
 export type HTTPRequestOptions = {
   headers?: Record<string, string>;
@@ -24,15 +32,17 @@ export class HTTPClient {
   private readonly defaultTimeout: number;
   private readonly defaultFollowRedirects: boolean;
   private readonly defaultMaxRedirects: number;
+  private readonly tracingEnabled: boolean;
+  private readonly tracingSampleRate: number;
+  private readonly traceInjector: TraceInjector;
 
-  constructor(options?: {
-    timeout?: number;
-    followRedirects?: boolean;
-    maxRedirects?: number;
-  }) {
+  constructor(options?: HTTPClientConfig) {
     this.defaultTimeout = options?.timeout ?? 30_000;
     this.defaultFollowRedirects = options?.followRedirects ?? true;
     this.defaultMaxRedirects = options?.maxRedirects ?? 10;
+    this.tracingEnabled = options?.tracing?.enabled ?? false;
+    this.tracingSampleRate = options?.tracing?.sampleRate ?? 1.0;
+    this.traceInjector = new TraceInjector({ sampleRate: this.tracingSampleRate });
   }
 
   async get(url: string, opts?: HTTPRequestOptions): Promise<HTTPResponse> {
@@ -77,6 +87,12 @@ export class HTTPClient {
       opts?.followRedirects ?? this.defaultFollowRedirects;
     const maxRedirects = opts?.maxRedirects ?? this.defaultMaxRedirects;
     const headers: Record<string, string> = { ...opts?.headers };
+
+    // Inject W3C trace context headers when tracing is enabled
+    if (this.tracingEnabled) {
+      const injected = this.traceInjector.injectHeaders(headers);
+      Object.assign(headers, injected);
+    }
 
     let bodyStr: string | undefined;
     if (opts?._body !== undefined) {

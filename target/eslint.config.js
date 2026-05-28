@@ -11,6 +11,7 @@ export default tseslint.config(
       "**/.next/**",
       "**/coverage/**",
       "packages/k8s-operator/**",
+      ".github/**",
       "helm/**",
       ".specify/**",
       "specs/**",

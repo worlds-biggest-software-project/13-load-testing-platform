@@ -2,6 +2,8 @@
 
 import { Command } from 'commander';
 import { createRunCommand } from './commands/run.js';
+import { createScenarioGenCommand } from './commands/scenario-gen.js';
+import { createAnalyzeCommand } from './commands/analyze.js';
 
 export const VERSION = '0.1.0';
 
@@ -18,12 +20,16 @@ export function createProgram(): Command {
     .version(VERSION);
 
   program.addCommand(createRunCommand());
+  program.addCommand(createScenarioGenCommand());
+  program.addCommand(createAnalyzeCommand());
 
   return program;
 }
 
 // Re-export submodules for programmatic use
 export * from './commands/run.js';
+export * from './commands/scenario-gen.js';
+export * from './commands/analyze.js';
 export * from './output/index.js';
 
 // ---------------------------------------------------------------------------

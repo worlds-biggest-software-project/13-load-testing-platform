@@ -1,0 +1,81 @@
+replicaCount: 1
+
+api:
+  image:
+    repository: loadtest/api
+    tag: latest
+    pullPolicy: IfNotPresent
+  port: 4000
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 256Mi
+  env:
+    JWT_SECRET: ""
+    DATABASE_URL: ""
+    REDIS_URL: ""
+
+web:
+  image:
+    repository: loadtest/web
+    tag: latest
+    pullPolicy: IfNotPresent
+  port: 3000
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+operator:
+  image:
+    repository: loadtest/operator
+    tag: latest
+    pullPolicy: IfNotPresent
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+postgresql:
+  enabled: true
+  auth:
+    database: loadtest
+    username: loadtest
+    password: ""
+  primary:
+    persistence:
+      size: 10Gi
+  service:
+    port: 5433
+
+redis:
+  enabled: true
+  auth:
+    enabled: false
+  master:
+    persistence:
+      size: 1Gi
+
+ingress:
+  enabled: false
+  className: nginx
+  annotations: {}
+  hosts:
+    - host: loadtest.local
+      paths:
+        - path: /api
+          pathType: Prefix
+          service: api
+        - path: /
+          pathType: Prefix
+          service: web
+  tls: []

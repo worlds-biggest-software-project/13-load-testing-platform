@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "load-testing-platform.fullname" . }}-config
+  labels:
+    {{- include "load-testing-platform.labels" . | nindent 4 }}
+data:
+  database-name: {{ .Values.config.databaseName | quote }}
+  redis-url: {{ .Values.config.redisUrl | quote }}
+  api-port: {{ .Values.api.port | quote }}
+  web-port: {{ .Values.web.port | quote }}
+  log-level: {{ .Values.api.env.LOG_LEVEL | quote }}

@@ -1,0 +1,82 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: loadtests.loadtest.io
+spec:
+  group: loadtest.io
+  names:
+    kind: LoadTest
+    listKind: LoadTestList
+    plural: loadtests
+    singular: loadtest
+    shortNames:
+      - lt
+  scope: Namespaced
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required: [scenarioId, runId, parallelism, durationSeconds, targetVUs]
+              properties:
+                scenarioId:
+                  type: string
+                runId:
+                  type: string
+                parallelism:
+                  type: integer
+                  minimum: 1
+                  maximum: 100
+                durationSeconds:
+                  type: integer
+                  minimum: 1
+                targetVUs:
+                  type: integer
+                  minimum: 1
+                image:
+                  type: string
+                cpuLimit:
+                  type: string
+                memoryLimit:
+                  type: string
+                redisUrl:
+                  type: string
+                apiUrl:
+                  type: string
+            status:
+              type: object
+              properties:
+                phase:
+                  type: string
+                  enum: [Pending, Provisioning, Running, Completed, Failed]
+                activeWorkers:
+                  type: integer
+                readyWorkers:
+                  type: integer
+                completedWorkers:
+                  type: integer
+                startTime:
+                  type: string
+                  format: date-time
+                completionTime:
+                  type: string
+                  format: date-time
+                message:
+                  type: string
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Phase
+          type: string
+          jsonPath: .status.phase
+        - name: Workers
+          type: integer
+          jsonPath: .spec.parallelism
+        - name: Active
+          type: integer
+          jsonPath: .status.activeWorkers

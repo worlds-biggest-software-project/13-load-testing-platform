@@ -1,0 +1,57 @@
+# Default values for load-testing-platform
+
+api:
+  image:
+    repository: loadtest/api
+    tag: "0.1.0"
+    pullPolicy: IfNotPresent
+  replicas: 2
+  port: 3000
+  env:
+    NODE_ENV: production
+    LOG_LEVEL: info
+
+web:
+  image:
+    repository: loadtest/web
+    tag: "0.1.0"
+    pullPolicy: IfNotPresent
+  replicas: 2
+  port: 3001
+
+operator:
+  image:
+    repository: loadtest/operator
+    tag: "0.1.0"
+    pullPolicy: IfNotPresent
+  replicas: 1
+
+postgres:
+  enabled: true
+  image:
+    repository: postgres
+    tag: "16-alpine"
+    pullPolicy: IfNotPresent
+  storage: 10Gi
+
+redis:
+  enabled: true
+  image:
+    repository: redis
+    tag: "7-alpine"
+    pullPolicy: IfNotPresent
+
+ingress:
+  enabled: true
+  className: nginx
+  host: loadtest.local
+  tls: false
+
+config:
+  databaseName: loadtest
+  redisUrl: redis://redis:6379
+
+secrets:
+  jwtSecret: ""
+  databaseUser: loadtest
+  databasePassword: ""

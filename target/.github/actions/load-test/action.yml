@@ -1,0 +1,25 @@
+name: 'Load Test'
+description: 'Run load tests and post results as PR comment'
+
+inputs:
+  api-url:
+    description: 'Base URL of the load testing platform API'
+    required: true
+  api-token:
+    description: 'API token for authentication (lt_xxx format)'
+    required: true
+  scenario-id:
+    description: 'ID of the test scenario to run'
+    required: true
+  threshold-file:
+    description: 'Path to a JSON file defining performance thresholds'
+    required: false
+    default: ''
+  comment-on-pr:
+    description: 'Whether to post results as a PR comment'
+    required: false
+    default: 'true'
+
+runs:
+  using: 'node20'
+  main: 'index.js'

@@ -1,0 +1,172 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: loadtests.loadtest.io
+  annotations:
+    controller-gen.kubebuilder.io/version: v0.16.1
+spec:
+  group: loadtest.io
+  names:
+    kind: LoadTest
+    listKind: LoadTestList
+    plural: loadtests
+    singular: loadtest
+    shortNames:
+      - lt
+  scope: Namespaced
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      additionalPrinterColumns:
+        - name: Phase
+          type: string
+          jsonPath: .status.phase
+        - name: Workers
+          type: integer
+          jsonPath: .status.workers
+        - name: Ready
+          type: integer
+          jsonPath: .status.readyWorkers
+        - name: Age
+          type: date
+          jsonPath: .metadata.creationTimestamp
+      schema:
+        openAPIV3Schema:
+          description: LoadTest is the Schema for the loadtests API.
+          type: object
+          properties:
+            apiVersion:
+              description: >-
+                APIVersion defines the versioned schema of this representation
+                of an object.
+              type: string
+            kind:
+              description: >-
+                Kind is a string value representing the REST resource this
+                object represents.
+              type: string
+            metadata:
+              type: object
+            spec:
+              description: LoadTestSpec defines the desired state of a LoadTest.
+              type: object
+              required:
+                - scenarioId
+                - scriptContent
+                - vusPerWorker
+                - duration
+                - image
+              properties:
+                scenarioId:
+                  description: ScenarioID is the unique identifier for the test scenario.
+                  type: string
+                scriptContent:
+                  description: ScriptContent contains the load test script content.
+                  type: string
+                parallelism:
+                  description: Parallelism is the number of worker pods to run.
+                  type: integer
+                  format: int32
+                  default: 1
+                  minimum: 1
+                vusPerWorker:
+                  description: VUsPerWorker is the number of virtual users per worker pod.
+                  type: integer
+                  format: int32
+                  minimum: 1
+                duration:
+                  description: >-
+                    Duration is the duration of the load test (e.g., "5m", "1h").
+                  type: string
+                image:
+                  description: Image is the container image to use for worker pods.
+                  type: string
+                resources:
+                  description: Resources defines the resource requirements for worker pods.
+                  type: object
+                  properties:
+                    claims:
+                      items:
+                        properties:
+                          name:
+                            type: string
+                          request:
+                            type: string
+                        required:
+                          - name
+                        type: object
+                      type: array
+                      x-kubernetes-list-map-keys:
+                        - name
+                      x-kubernetes-list-type: map
+                    limits:
+                      additionalProperties:
+                        anyOf:
+                          - type: integer
+                          - type: string
+                        pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                        x-kubernetes-int-or-string: true
+                      type: object
+                    requests:
+                      additionalProperties:
+                        anyOf:
+                          - type: integer
+                          - type: string
+                        pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                        x-kubernetes-int-or-string: true
+                      type: object
+                environment:
+                  description: >-
+                    Environment contains additional environment variables for
+                    worker pods.
+                  type: object
+                  additionalProperties:
+                    type: string
+                redisUrl:
+                  description: >-
+                    RedisURL is the URL of the Redis instance for coordination.
+                  type: string
+                apiUrl:
+                  description: >-
+                    APIURL is the URL of the load testing platform API.
+                  type: string
+            status:
+              description: LoadTestStatus defines the observed state of a LoadTest.
+              type: object
+              properties:
+                phase:
+                  description: Phase is the current phase of the load test.
+                  type: string
+                  enum:
+                    - Pending
+                    - Provisioning
+                    - Running
+                    - Completed
+                    - Failed
+                workers:
+                  description: Workers is the total number of worker pods.
+                  type: integer
+                  format: int32
+                readyWorkers:
+                  description: ReadyWorkers is the number of worker pods that are ready.
+                  type: integer
+                  format: int32
+                startTime:
+                  description: StartTime is the time the load test started running.
+                  type: string
+                  format: date-time
+                completionTime:
+                  description: CompletionTime is the time the load test completed.
+                  type: string
+                  format: date-time
+                message:
+                  description: >-
+                    Message is a human-readable message indicating details about
+                    the load test.
+                  type: string
+                runId:
+                  description: RunID is the unique identifier for this particular run.
+                  type: string

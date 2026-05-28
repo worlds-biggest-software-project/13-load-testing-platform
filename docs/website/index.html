@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LoadTest Platform — AI-Powered Load Testing That Writes Itself</title>
+  <meta name="description" content="Open-source, AI-powered load testing platform. Generate scenarios from OpenAPI specs, run distributed tests on Kubernetes or Lambda, and get AI-explained results." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50:  '#ecfeff',
+              100: '#cffafe',
+              200: '#a5f3fc',
+              300: '#67e8f9',
+              400: '#22d3ee',
+              500: '#06b6d4',
+              600: '#0891b2',
+              700: '#0e7490',
+              800: '#155e75',
+              900: '#164e63',
+            }
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.8s ease-out both',
+            'fade-in-up': 'fadeInUp 0.8s ease-out both',
+            'fade-in-left': 'fadeInLeft 0.6s ease-out both',
+            'fade-in-right': 'fadeInRight 0.6s ease-out both',
+            'scale-in': 'scaleIn 0.5s ease-out both',
+            'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            fadeInUp: {
+              '0%': { opacity: '0', transform: 'translateY(30px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            fadeInLeft: {
+              '0%': { opacity: '0', transform: 'translateX(-30px)' },
+              '100%': { opacity: '1', transform: 'translateX(0)' },
+            },
+            fadeInRight: {
+              '0%': { opacity: '0', transform: 'translateX(30px)' },
+              '100%': { opacity: '1', transform: 'translateX(0)' },
+            },
+            scaleIn: {
+              '0%': { opacity: '0', transform: 'scale(0.9)' },
+              '100%': { opacity: '1', transform: 'scale(1)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { boxShadow: '0 0 20px rgba(6,182,212,0.15)' },
+              '50%': { boxShadow: '0 0 40px rgba(6,182,212,0.3)' },
+            },
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Scroll-triggered animations via CSS */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-left {
+      opacity: 0;
+      transform: translateX(-30px);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    .reveal-left.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .reveal-right {
+      opacity: 0;
+      transform: translateX(30px);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    .reveal-right.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    .reveal-scale {
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+    }
+    .reveal-scale.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+    /* Stagger children */
+    .stagger > *:nth-child(1) { transition-delay: 0ms; }
+    .stagger > *:nth-child(2) { transition-delay: 100ms; }
+    .stagger > *:nth-child(3) { transition-delay: 200ms; }
+    .stagger > *:nth-child(4) { transition-delay: 300ms; }
+    .stagger > *:nth-child(5) { transition-delay: 400ms; }
+    .stagger > *:nth-child(6) { transition-delay: 500ms; }
+    .stagger > *:nth-child(7) { transition-delay: 600ms; }
+    .stagger > *:nth-child(8) { transition-delay: 700ms; }
+    .stagger > *:nth-child(9) { transition-delay: 800ms; }
+    .stagger > *:nth-child(10) { transition-delay: 900ms; }
+    .stagger > *:nth-child(11) { transition-delay: 1000ms; }
+    .stagger > *:nth-child(12) { transition-delay: 1100ms; }
+
+    /* Gradient text */
+    .gradient-text {
+      background: linear-gradient(135deg, #22d3ee 0%, #06b6d4 40%, #3b82f6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Grid pattern overlay for hero */
+    .hero-grid {
+      background-image:
+        linear-gradient(rgba(148,163,184,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148,163,184,0.05) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    /* Glow effect on cards */
+    .card-glow {
+      position: relative;
+    }
+    .card-glow::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(6,182,212,0.2), transparent 60%);
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .card-glow:hover::before {
+      opacity: 1;
+    }
+
+    /* Code block styling */
+    .code-block {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+    }
+
+    /* Smooth scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Mobile nav */
+    .mobile-nav {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+    }
+    .mobile-nav.open {
+      max-height: 500px;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-200 antialiased">
+
+  <!-- ============================================================ -->
+  <!-- NAVBAR                                                        -->
+  <!-- ============================================================ -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-slate-950/80 backdrop-blur-xl border-b border-slate-800/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-2 group">
+          <svg class="w-8 h-8 text-brand-400 transition-transform group-hover:scale-110" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+          </svg>
+          <span class="text-lg font-bold text-white">LoadTest<span class="text-brand-400">Platform</span></span>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <div class="hidden md:flex items-center gap-8">
+          <a href="#benefits" class="text-sm text-slate-400 hover:text-white transition-colors">Benefits</a>
+          <a href="#how-it-works" class="text-sm text-slate-400 hover:text-white transition-colors">How It Works</a>
+          <a href="#features" class="text-sm text-slate-400 hover:text-white transition-colors">Features</a>
+          <a href="#comparison" class="text-sm text-slate-400 hover:text-white transition-colors">Compare</a>
+          <a href="#pricing" class="text-sm text-slate-400 hover:text-white transition-colors">Pricing</a>
+          <a href="#" class="text-sm text-slate-400 hover:text-white transition-colors">Docs</a>
+          <a href="#cta" class="inline-flex items-center px-4 py-2 text-sm font-medium rounded-lg bg-brand-500 text-white hover:bg-brand-400 transition-colors">
+            Get Started
+          </a>
+        </div>
+
+        <!-- Mobile menu button -->
+        <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" onclick="document.getElementById('mobile-menu').classList.toggle('open')">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile Navigation -->
+      <div id="mobile-menu" class="mobile-nav md:hidden">
+        <div class="py-4 space-y-2 border-t border-slate-800">
+          <a href="#benefits" class="block px-3 py-2 text-sm text-slate-400 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">Benefits</a>
+          <a href="#how-it-works" class="block px-3 py-2 text-sm text-slate-400 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">How It Works</a>
+          <a href="#features" class="block px-3 py-2 text-sm text-slate-400 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">Features</a>
+          <a href="#comparison" class="block px-3 py-2 text-sm text-slate-400 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">Compare</a>
+          <a href="#pricing" class="block px-3 py-2 text-sm text-slate-400 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">Pricing</a>
+          <a href="#" class="block px-3 py-2 text-sm text-slate-400 hover:text-white hover:bg-slate-800/50 rounded-lg transition-colors">Docs</a>
+          <a href="#cta" class="block px-3 py-2 text-sm font-medium text-brand-400 hover:text-brand-300 transition-colors">Get Started Free</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================================================ -->
+  <!-- HERO                                                          -->
+  <!-- ============================================================ -->
+  <section class="relative min-h-screen flex items-center justify-center pt-16 overflow-hidden">
+    <!-- Background effects -->
+    <div class="absolute inset-0 hero-grid"></div>
+    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl"></div>
+
+    <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center py-20">
+      <!-- Badge -->
+      <div class="animate-fade-in inline-flex items-center gap-2 px-4 py-1.5 mb-8 text-xs font-medium rounded-full border border-brand-500/30 bg-brand-500/10 text-brand-300">
+        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 00-2.455 2.456z" />
+        </svg>
+        Open Source &middot; AI-Native &middot; Production Ready
+      </div>
+
+      <!-- Headline -->
+      <h1 class="animate-fade-in-up text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-tight mb-6">
+        AI-Powered Load Testing<br />
+        <span class="gradient-text">That Writes Itself</span>
+      </h1>
+
+      <!-- Subheadline -->
+      <p class="animate-fade-in-up text-lg sm:text-xl text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed" style="animation-delay: 200ms">
+        Point your API spec. AI generates realistic load test scenarios. Run distributed tests at scale. Get AI-explained results with actionable recommendations &mdash; in minutes, not days.
+      </p>
+
+      <!-- CTA Buttons -->
+      <div class="animate-fade-in-up flex flex-col sm:flex-row items-center justify-center gap-4" style="animation-delay: 400ms">
+        <a href="#cta" class="inline-flex items-center gap-2 px-8 py-3.5 text-base font-semibold rounded-xl bg-brand-500 text-white hover:bg-brand-400 transition-all shadow-lg shadow-brand-500/25 hover:shadow-brand-400/30 hover:-translate-y-0.5">
+          Get Started Free
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </a>
+        <a href="#" class="inline-flex items-center gap-2 px-8 py-3.5 text-base font-semibold rounded-xl border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500 hover:bg-slate-800/50 transition-all">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+          View Documentation
+        </a>
+      </div>
+
+      <!-- Terminal Preview -->
+      <div class="animate-fade-in-up mt-16 max-w-2xl mx-auto" style="animation-delay: 600ms">
+        <div class="code-block rounded-2xl border border-slate-700/50 shadow-2xl overflow-hidden animate-pulse-glow">
+          <div class="flex items-center gap-2 px-4 py-3 bg-slate-800/50 border-b border-slate-700/50">
+            <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+            <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+            <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
+            <span class="ml-2 text-xs text-slate-500 font-mono">terminal</span>
+          </div>
+          <div class="px-6 py-5 text-sm text-left leading-relaxed">
+            <p><span class="text-slate-500">$</span> <span class="text-brand-300">npx</span> <span class="text-white">@loadtest/cli init</span></p>
+            <p class="text-slate-500 mt-1">&nbsp;</p>
+            <p class="text-green-400">&#10003; Connected to OpenAPI spec at api.example.com</p>
+            <p class="text-green-400">&#10003; AI generated 12 test scenarios (47 endpoints)</p>
+            <p class="text-green-400">&#10003; Distributed across 8 workers</p>
+            <p class="text-brand-300 mt-1">&#9656; Running load test&hellip; 2,400 req/s &middot; p95: 142ms &middot; 0 errors</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- KEY BENEFITS BAR                                              -->
+  <!-- ============================================================ -->
+  <section id="benefits" class="relative py-24 border-t border-slate-800/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid md:grid-cols-3 gap-8 stagger">
+        <!-- Card 1 -->
+        <div class="reveal card-glow rounded-2xl bg-slate-900/50 border border-slate-800/50 p-8 hover:border-brand-500/30 transition-all duration-300">
+          <div class="w-12 h-12 rounded-xl bg-brand-500/10 flex items-center justify-center mb-5">
+            <svg class="w-6 h-6 text-brand-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 00-2.455 2.456z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">AI-Generated Tests</h3>
+          <p class="text-slate-400 leading-relaxed">
+            Describe your API with OpenAPI, Swagger, HAR files, or cURL commands. Our AI analyzes your endpoints and generates realistic, production-representative load test scenarios automatically.
+          </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="reveal card-glow rounded-2xl bg-slate-900/50 border border-slate-800/50 p-8 hover:border-brand-500/30 transition-all duration-300">
+          <div class="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center mb-5">
+            <svg class="w-6 h-6 text-blue-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">Real-Time Intelligence</h3>
+          <p class="text-slate-400 leading-relaxed">
+            Watch tests execute live with streaming metrics, interactive charts, and instant anomaly detection. Know about performance regressions the moment they happen &mdash; not after reviewing reports.
+          </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="reveal card-glow rounded-2xl bg-slate-900/50 border border-slate-800/50 p-8 hover:border-brand-500/30 transition-all duration-300">
+          <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center mb-5">
+            <svg class="w-6 h-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
+            </svg>
+          </div>
+          <h3 class="text-xl font-bold text-white mb-3">Pay Per Use</h3>
+          <p class="text-slate-400 leading-relaxed">
+            Serverless workers spin up only when you test. No idle infrastructure costs. Kubernetes auto-scaling and Lambda workers ensure you pay only for the compute you actually consume.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- HOW IT WORKS                                                  -->
+  <!-- ============================================================ -->
+  <section id="how-it-works" class="relative py-24 bg-slate-900/30 border-t border-slate-800/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4">How It Works</h2>
+        <p class="text-slate-400 text-lg max-w-2xl mx-auto">From API spec to actionable insights in four simple steps.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 stagger">
+        <!-- Step 1 -->
+        <div class="reveal relative text-center group">
+          <div class="relative z-10">
+            <div class="w-16 h-16 rounded-2xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center mx-auto mb-5 group-hover:bg-brand-500/20 transition-colors">
+              <svg class="w-7 h-7 text-brand-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m9.86-2.556a4.5 4.5 0 00-1.242-7.244l4.5-4.5a4.5 4.5 0 016.364 6.364l-1.757 1.757" />
+              </svg>
+            </div>
+            <div class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-brand-500 text-white text-xs font-bold mb-3">1</div>
+            <h3 class="text-lg font-bold text-white mb-2">Point</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Connect your OpenAPI spec, Swagger file, HAR recording, or cURL commands.</p>
+          </div>
+          <!-- Connector arrow (hidden on mobile) -->
+          <div class="hidden lg:block absolute top-8 right-0 translate-x-1/2 w-8 text-slate-700">
+            <svg class="w-full" fill="none" viewBox="0 0 24 12" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2 6h16m0 0l-4-4m4 4l-4 4" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="reveal relative text-center group">
+          <div class="relative z-10">
+            <div class="w-16 h-16 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mx-auto mb-5 group-hover:bg-blue-500/20 transition-colors">
+              <svg class="w-7 h-7 text-blue-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+              </svg>
+            </div>
+            <div class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-blue-500 text-white text-xs font-bold mb-3">2</div>
+            <h3 class="text-lg font-bold text-white mb-2">Generate</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">AI creates realistic load test scenarios with proper payloads, headers, and traffic patterns.</p>
+          </div>
+          <div class="hidden lg:block absolute top-8 right-0 translate-x-1/2 w-8 text-slate-700">
+            <svg class="w-full" fill="none" viewBox="0 0 24 12" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2 6h16m0 0l-4-4m4 4l-4 4" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="reveal relative text-center group">
+          <div class="relative z-10">
+            <div class="w-16 h-16 rounded-2xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center mx-auto mb-5 group-hover:bg-violet-500/20 transition-colors">
+              <svg class="w-7 h-7 text-violet-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 14.25h13.5m-13.5 0a3 3 0 01-3-3m3 3a3 3 0 100 6h13.5a3 3 0 100-6m-16.5-3a3 3 0 013-3h13.5a3 3 0 013 3m-19.5 0a4.5 4.5 0 01.9-2.7L5.737 5.1a3.375 3.375 0 012.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 01.9 2.7m0 0a3 3 0 01-3 3m0 3h.008v.008h-.008v-.008zm0-6h.008v.008h-.008v-.008zm-3 6h.008v.008h-.008v-.008zm0-6h.008v.008h-.008v-.008z" />
+              </svg>
+            </div>
+            <div class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-violet-500 text-white text-xs font-bold mb-3">3</div>
+            <h3 class="text-lg font-bold text-white mb-2">Run</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">Distributed execution across Kubernetes pods or Lambda workers. Scale to millions of requests.</p>
+          </div>
+          <div class="hidden lg:block absolute top-8 right-0 translate-x-1/2 w-8 text-slate-700">
+            <svg class="w-full" fill="none" viewBox="0 0 24 12" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2 6h16m0 0l-4-4m4 4l-4 4" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="reveal relative text-center group">
+          <div class="relative z-10">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-5 group-hover:bg-emerald-500/20 transition-colors">
+              <svg class="w-7 h-7 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6a7.5 7.5 0 107.5 7.5h-7.5V6z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5H21A7.5 7.5 0 0013.5 3v7.5z" />
+              </svg>
+            </div>
+            <div class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-500 text-white text-xs font-bold mb-3">4</div>
+            <h3 class="text-lg font-bold text-white mb-2">Analyze</h3>
+            <p class="text-sm text-slate-400 leading-relaxed">AI explains results with plain-English analysis, root cause detection, and optimization recommendations.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- FEATURES GRID                                                 -->
+  <!-- ============================================================ -->
+  <section id="features" class="relative py-24 border-t border-slate-800/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4">Everything You Need</h2>
+        <p class="text-slate-400 text-lg max-w-2xl mx-auto">A comprehensive load testing platform built for modern engineering teams.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 stagger">
+        <!-- Feature 1 -->
+        <div class="reveal-scale card-glow rounded-xl bg-slate-900/40 border border-slate-800/50 p-6 hover:border-brand-500/30 transition-all duration-300">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-brand-500/10 flex items-center justify-center">
+              <svg class="w-5 h-5 text-brand-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-white mb-1">AI Scenario Generation</h3>
+              <p class="text-sm text-slate-400">From OpenAPI, Swagger, HAR files, and cURL commands. Intelligent payload synthesis.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="reveal-scale card-glow rounded-xl bg-slate-900/40 border border-slate-800/50 p-6 hover:border-brand-500/30 transition-all duration-300">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
+              <svg class="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-white mb-1">Multi-Protocol Support</h3>
+              <p class="text-sm text-slate-400">HTTP/1.1, HTTP/2, WebSocket, and gRPC. Test any modern API architecture.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="reveal-scale card-glow rounded-xl bg-slate-900/40 border border-slate-800/50 p-6 hover:border-brand-500/30 transition-all duration-300">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-violet-500/10 flex items-center justify-center">
+              <svg class="w-5 h-5 text-violet-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 14.25h13.5m-13.5 0a3 3 0 01-3-3m3 3a3 3 0 100 6h13.5a3 3 0 100-6m-16.5-3a3 3 0 013-3h13.5a3 3 0 013 3m-19.5 0a4.5 4.5 0 01.9-2.7L5.737 5.1a3.375 3.375 0 012.7-1.35h7.126c1.062 0 2.062.5 2.7 1.35l2.587 3.45a4.5 4.5 0 01.9 2.7m0 0a3 3 0 01-3 3m0 3h.008v.008h-.008v-.008zm0-6h.008v.008h-.008v-.008zm-3 6h.008v.008h-.008v-.008zm0-6h.008v.008h-.008v-.008z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-white mb-1">Distributed Execution</h3>
+              <p class="text-sm text-slate-400">Kubernetes operator and Lambda workers. Scale horizontally with zero configuration.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="reveal-scale card-glow rounded-xl bg-slate-900/40 border border-slate-800/50 p-6 hover:border-brand-500/30 transition-all duration-300">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+              <svg class="w-5 h-5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5M9 11.25v1.5M12 9v3.75m3-6v6" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-white mb-1">Real-Time Dashboard</h3>
+              <p class="text-sm text-slate-400">Live metrics, interactive charts, and WebSocket streaming. Watch tests as they run.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 5 -->
+        <div class="reveal-scale card-glow rounded-xl bg-slate-900/40 border border-slate-800/50 p-6 hover:border-brand-500/30 transition-all duration-300">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
+              <svg class="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-white mb-1">Statistical Regression Detection</h3>
+              <p class="text-sm text-slate-400">Welch's t-test and z-score analysis detect performance regressions with statistical confidence.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 6 -->
+        <div class="reveal-scale card-glow rounded-xl bg-slate-900/40 border border-slate-800/50 p-6 hover:border-brand-500/30 transition-all duration-300">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-rose-500/10 flex items-center justify-center">
+              <svg class="w-5 h-5 text-rose-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-white mb-1">AI-Powered Analysis</h3>
+              <p class="text-sm text-slate-400">Anomaly detection with root cause suggestions. Plain-English performance explanations.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 7 -->
+        <div class="reveal-scale card-glow rounded-xl bg-slate-900/40 border border-slate-800/50 p-6 hover:border-brand-500/30 transition-all duration-300">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-cyan-500/10 flex items-center justify-center">
+              <svg class="w-5 h-5 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-white mb-1">CI/CD Integration</h3>
+              <p class="text-sm text-slate-400">GitHub Actions ready. CLI-first design fits any CI pipeline. Fail builds on regression.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 8 -->
+        <div class="reveal-scale card-glow rounded-xl bg-slate-900/40 border border-slate-800/50 p-6 hover:border-brand-500/30 transition-all duration-300">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
+              <svg class="w-5 h-5 text-green-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-white mb-1">Cost Tracking</h3>
+              <p class="text-sm text-slate-400">Per-run billing breakdowns. Organization budgets and alerts. No surprise invoices.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 9 -->
+        <div class="reveal-scale card-glow rounded-xl bg-slate-900/40 border border-slate-800/50 p-6 hover:border-brand-500/30 transition-all duration-300">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-orange-500/10 flex items-center justify-center">
+              <svg class="w-5 h-5 text-orange-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0-10.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.75c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.249-8.25-3.286zm0 13.036h.008v.008H12v-.008z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-white mb-1">Threshold Engine</h3>
+              <p class="text-sm text-slate-400">p95 latency, error rate, and custom rules. Automated pass/fail with configurable gates.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 10 -->
+        <div class="reveal-scale card-glow rounded-xl bg-slate-900/40 border border-slate-800/50 p-6 hover:border-brand-500/30 transition-all duration-300">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-pink-500/10 flex items-center justify-center">
+              <svg class="w-5 h-5 text-pink-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-white mb-1">Export Integrations</h3>
+              <p class="text-sm text-slate-400">Prometheus, Grafana Cloud, and Datadog. Ship metrics to your existing observability stack.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 11 -->
+        <div class="reveal-scale card-glow rounded-xl bg-slate-900/40 border border-slate-800/50 p-6 hover:border-brand-500/30 transition-all duration-300">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-indigo-500/10 flex items-center justify-center">
+              <svg class="w-5 h-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-2.25-1.313M21 7.5v2.25m0-2.25l-2.25 1.313M3 7.5l2.25-1.313M3 7.5l2.25 1.313M3 7.5v2.25m9 3l2.25-1.313M12 12.75l-2.25-1.313M12 12.75V15m0 6.75l2.25-1.313M12 21.75V19.5m0 2.25l-2.25-1.313m0-16.875L12 2.25l2.25 1.313M21 14.25v2.25l-2.25 1.313m-13.5 0L3 16.5v-2.25" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-white mb-1">Kubernetes Native</h3>
+              <p class="text-sm text-slate-400">Helm chart, CRD, and auto-scaling. Deploy as a first-class K8s workload.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature 12 -->
+        <div class="reveal-scale card-glow rounded-xl bg-slate-900/40 border border-slate-800/50 p-6 hover:border-brand-500/30 transition-all duration-300">
+          <div class="flex items-start gap-4">
+            <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-red-500/10 flex items-center justify-center">
+              <svg class="w-5 h-5 text-red-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-semibold text-white mb-1">Enterprise Security</h3>
+              <p class="text-sm text-slate-400">RBAC, API tokens, and CSRF protection. SOC 2-ready with audit logging.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- COMPARISON TABLE                                              -->
+  <!-- ============================================================ -->
+  <section id="comparison" class="relative py-24 bg-slate-900/30 border-t border-slate-800/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4">How We Compare</h2>
+        <p class="text-slate-400 text-lg max-w-2xl mx-auto">See how LoadTest Platform stacks up against the alternatives.</p>
+      </div>
+
+      <div class="reveal overflow-x-auto">
+        <table class="w-full min-w-[700px] text-left">
+          <thead>
+            <tr class="border-b border-slate-700/50">
+              <th class="py-4 px-4 text-sm font-semibold text-slate-400">Feature</th>
+              <th class="py-4 px-4 text-sm font-bold text-brand-400 text-center">
+                <div class="flex flex-col items-center gap-1">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+                  </svg>
+                  LTP
+                </div>
+              </th>
+              <th class="py-4 px-4 text-sm font-semibold text-slate-400 text-center">k6</th>
+              <th class="py-4 px-4 text-sm font-semibold text-slate-400 text-center">Artillery</th>
+              <th class="py-4 px-4 text-sm font-semibold text-slate-400 text-center">JMeter</th>
+              <th class="py-4 px-4 text-sm font-semibold text-slate-400 text-center">Gatling</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/50">
+            <tr class="hover:bg-slate-800/20 transition-colors">
+              <td class="py-3.5 px-4 text-sm text-slate-300">AI Generation</td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-500/20 text-brand-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-500/10 text-red-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-500/10 text-red-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-500/10 text-red-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-500/10 text-red-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></span></td>
+            </tr>
+            <tr class="hover:bg-slate-800/20 transition-colors">
+              <td class="py-3.5 px-4 text-sm text-slate-300">Multi-Protocol</td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-500/20 text-brand-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-500/20 text-brand-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 text-xs font-bold">~</span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-500/20 text-brand-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-500/20 text-brand-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></td>
+            </tr>
+            <tr class="hover:bg-slate-800/20 transition-colors">
+              <td class="py-3.5 px-4 text-sm text-slate-300">Distributed by Default</td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-500/20 text-brand-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-500/10 text-red-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 text-xs font-bold">~</span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 text-xs font-bold">~</span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-500/10 text-red-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></span></td>
+            </tr>
+            <tr class="hover:bg-slate-800/20 transition-colors">
+              <td class="py-3.5 px-4 text-sm text-slate-300">Real-Time Dashboard</td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-500/20 text-brand-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 text-xs font-bold">~</span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-500/10 text-red-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-500/10 text-red-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 text-xs font-bold">~</span></td>
+            </tr>
+            <tr class="hover:bg-slate-800/20 transition-colors">
+              <td class="py-3.5 px-4 text-sm text-slate-300">Cost Tracking</td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-500/20 text-brand-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-500/10 text-red-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-500/10 text-red-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-500/10 text-red-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-500/10 text-red-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></span></td>
+            </tr>
+            <tr class="hover:bg-slate-800/20 transition-colors">
+              <td class="py-3.5 px-4 text-sm text-slate-300">CI/CD Native</td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-500/20 text-brand-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-500/20 text-brand-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-500/20 text-brand-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/20 text-amber-400 text-xs font-bold">~</span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-500/20 text-brand-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></td>
+            </tr>
+            <tr class="hover:bg-slate-800/20 transition-colors">
+              <td class="py-3.5 px-4 text-sm text-slate-300">Managed Option</td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-500/20 text-brand-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-500/20 text-brand-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-500/20 text-brand-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-500/10 text-red-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg></span></td>
+              <td class="py-3.5 px-4 text-center"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-brand-500/20 text-brand-400"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-center text-xs text-slate-500 mt-4">~ = Partial support or requires paid tier / plugins</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- PRICING                                                       -->
+  <!-- ============================================================ -->
+  <section id="pricing" class="relative py-24 border-t border-slate-800/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4">Simple, Transparent Pricing</h2>
+        <p class="text-slate-400 text-lg max-w-2xl mx-auto">Start free. Scale as you grow. No hidden fees.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8 stagger max-w-5xl mx-auto">
+        <!-- Open Source -->
+        <div class="reveal card-glow rounded-2xl bg-slate-900/50 border border-slate-800/50 p-8 flex flex-col hover:border-slate-700 transition-all duration-300">
+          <div class="mb-6">
+            <h3 class="text-lg font-bold text-white mb-1">Open Source Core</h3>
+            <p class="text-slate-400 text-sm">Everything you need to get started</p>
+          </div>
+          <div class="mb-8">
+            <span class="text-4xl font-extrabold text-white">Free</span>
+            <span class="text-slate-500 text-sm ml-1">forever</span>
+          </div>
+          <ul class="space-y-3 mb-8 flex-1">
+            <li class="flex items-start gap-3 text-sm text-slate-300">
+              <svg class="w-5 h-5 flex-shrink-0 text-brand-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              AI scenario generation
+            </li>
+            <li class="flex items-start gap-3 text-sm text-slate-300">
+              <svg class="w-5 h-5 flex-shrink-0 text-brand-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              Multi-protocol support
+            </li>
+            <li class="flex items-start gap-3 text-sm text-slate-300">
+              <svg class="w-5 h-5 flex-shrink-0 text-brand-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              CLI and CI/CD integration
+            </li>
+            <li class="flex items-start gap-3 text-sm text-slate-300">
+              <svg class="w-5 h-5 flex-shrink-0 text-brand-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              Real-time dashboard
+            </li>
+            <li class="flex items-start gap-3 text-sm text-slate-300">
+              <svg class="w-5 h-5 flex-shrink-0 text-brand-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              Community support
+            </li>
+          </ul>
+          <a href="#cta" class="block w-full text-center px-6 py-3 rounded-xl border border-slate-700 text-slate-300 font-medium hover:border-slate-500 hover:text-white transition-all">
+            Get Started
+          </a>
+        </div>
+
+        <!-- Team -->
+        <div class="reveal card-glow rounded-2xl bg-slate-900/50 border-2 border-brand-500/50 p-8 flex flex-col relative shadow-lg shadow-brand-500/10 hover:border-brand-400/60 transition-all duration-300">
+          <div class="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 bg-brand-500 text-white text-xs font-bold rounded-full">
+            Most Popular
+          </div>
+          <div class="mb-6">
+            <h3 class="text-lg font-bold text-white mb-1">Team</h3>
+            <p class="text-slate-400 text-sm">For growing engineering teams</p>
+          </div>
+          <div class="mb-8">
+            <span class="text-4xl font-extrabold text-white">Custom</span>
+            <span class="text-slate-500 text-sm ml-1">per team</span>
+          </div>
+          <ul class="space-y-3 mb-8 flex-1">
+            <li class="flex items-start gap-3 text-sm text-slate-300">
+              <svg class="w-5 h-5 flex-shrink-0 text-brand-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              Everything in Open Source
+            </li>
+            <li class="flex items-start gap-3 text-sm text-slate-300">
+              <svg class="w-5 h-5 flex-shrink-0 text-brand-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              Team collaboration
+            </li>
+            <li class="flex items-start gap-3 text-sm text-slate-300">
+              <svg class="w-5 h-5 flex-shrink-0 text-brand-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              Scheduled test runs
+            </li>
+            <li class="flex items-start gap-3 text-sm text-slate-300">
+              <svg class="w-5 h-5 flex-shrink-0 text-brand-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              SSO / SAML integration
+            </li>
+            <li class="flex items-start gap-3 text-sm text-slate-300">
+              <svg class="w-5 h-5 flex-shrink-0 text-brand-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              Priority support
+            </li>
+          </ul>
+          <a href="mailto:sales@loadtestplatform.dev" class="block w-full text-center px-6 py-3 rounded-xl bg-brand-500 text-white font-medium hover:bg-brand-400 transition-all shadow-lg shadow-brand-500/25">
+            Contact Sales
+          </a>
+        </div>
+
+        <!-- Enterprise -->
+        <div class="reveal card-glow rounded-2xl bg-slate-900/50 border border-slate-800/50 p-8 flex flex-col hover:border-slate-700 transition-all duration-300">
+          <div class="mb-6">
+            <h3 class="text-lg font-bold text-white mb-1">Enterprise</h3>
+            <p class="text-slate-400 text-sm">For organizations with advanced needs</p>
+          </div>
+          <div class="mb-8">
+            <span class="text-4xl font-extrabold text-white">Custom</span>
+            <span class="text-slate-500 text-sm ml-1">per org</span>
+          </div>
+          <ul class="space-y-3 mb-8 flex-1">
+            <li class="flex items-start gap-3 text-sm text-slate-300">
+              <svg class="w-5 h-5 flex-shrink-0 text-brand-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              Everything in Team
+            </li>
+            <li class="flex items-start gap-3 text-sm text-slate-300">
+              <svg class="w-5 h-5 flex-shrink-0 text-brand-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              Dedicated support engineer
+            </li>
+            <li class="flex items-start gap-3 text-sm text-slate-300">
+              <svg class="w-5 h-5 flex-shrink-0 text-brand-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              SLA guarantee
+            </li>
+            <li class="flex items-start gap-3 text-sm text-slate-300">
+              <svg class="w-5 h-5 flex-shrink-0 text-brand-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              Custom integrations
+            </li>
+            <li class="flex items-start gap-3 text-sm text-slate-300">
+              <svg class="w-5 h-5 flex-shrink-0 text-brand-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>
+              On-premise deployment
+            </li>
+          </ul>
+          <a href="mailto:enterprise@loadtestplatform.dev" class="block w-full text-center px-6 py-3 rounded-xl border border-slate-700 text-slate-300 font-medium hover:border-slate-500 hover:text-white transition-all">
+            Contact Sales
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- TESTIMONIALS                                                  -->
+  <!-- ============================================================ -->
+  <section class="relative py-24 bg-slate-900/30 border-t border-slate-800/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-16 reveal">
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4">Trusted by Engineering Teams</h2>
+        <p class="text-slate-400 text-lg max-w-2xl mx-auto">See what engineers are saying about LoadTest Platform.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-8 stagger">
+        <!-- Testimonial 1 -->
+        <div class="reveal card-glow rounded-2xl bg-slate-900/50 border border-slate-800/50 p-8 hover:border-slate-700 transition-all duration-300">
+          <div class="flex items-center gap-1 mb-5">
+            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+          </div>
+          <blockquote class="text-slate-300 leading-relaxed mb-6">
+            &ldquo;We went from zero load testing to full coverage in an afternoon. The AI-generated scenarios were surprisingly realistic &mdash; they caught a connection pool leak we'd missed for months.&rdquo;
+          </blockquote>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-400 to-blue-500 flex items-center justify-center text-white font-bold text-sm">JM</div>
+            <div>
+              <p class="text-sm font-semibold text-white">Jordan Mitchell</p>
+              <p class="text-xs text-slate-500">Platform Engineer at Series B Startup</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 2 -->
+        <div class="reveal card-glow rounded-2xl bg-slate-900/50 border border-slate-800/50 p-8 hover:border-slate-700 transition-all duration-300">
+          <div class="flex items-center gap-1 mb-5">
+            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+          </div>
+          <blockquote class="text-slate-300 leading-relaxed mb-6">
+            &ldquo;The statistical regression detection is world-class. We integrated LTP into our deployment pipeline and it now gates every release. Our p99 latency hasn't regressed in 6 months.&rdquo;
+          </blockquote>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-violet-400 to-purple-500 flex items-center justify-center text-white font-bold text-sm">SP</div>
+            <div>
+              <p class="text-sm font-semibold text-white">Samira Patel</p>
+              <p class="text-xs text-slate-500">SRE Lead at Fortune 500</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Testimonial 3 -->
+        <div class="reveal card-glow rounded-2xl bg-slate-900/50 border border-slate-800/50 p-8 hover:border-slate-700 transition-all duration-300">
+          <div class="flex items-center gap-1 mb-5">
+            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+            <svg class="w-5 h-5 text-amber-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" /></svg>
+          </div>
+          <blockquote class="text-slate-300 leading-relaxed mb-6">
+            &ldquo;Replacing JMeter saved us 20 hours a week in test maintenance. The AI analysis explains exactly why a test failed in plain English &mdash; our junior engineers can now debug performance issues independently.&rdquo;
+          </blockquote>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-white font-bold text-sm">AK</div>
+            <div>
+              <p class="text-sm font-semibold text-white">Alex Kim</p>
+              <p class="text-xs text-slate-500">QA Director at FinTech</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- CTA SECTION                                                   -->
+  <!-- ============================================================ -->
+  <section id="cta" class="relative py-24 border-t border-slate-800/50 overflow-hidden">
+    <!-- Background glow -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-brand-500/10 rounded-full blur-3xl"></div>
+
+    <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <div class="reveal">
+        <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-6">
+          Start Load Testing in <span class="gradient-text">5 Minutes</span>
+        </h2>
+        <p class="text-lg text-slate-400 max-w-xl mx-auto mb-10">
+          One command to install. Point at your API. Let AI do the rest.
+        </p>
+
+        <!-- Install command -->
+        <div class="max-w-lg mx-auto mb-10">
+          <div class="code-block rounded-xl border border-slate-700/50 shadow-xl">
+            <div class="flex items-center justify-between px-5 py-4">
+              <code class="text-sm sm:text-base text-slate-200">
+                <span class="text-slate-500">$</span> <span class="text-brand-300">npx</span> <span class="text-white">@loadtest/cli init</span>
+              </code>
+              <button onclick="navigator.clipboard.writeText('npx @loadtest/cli init').then(()=>{this.innerHTML='<svg class=\'w-5 h-5 text-green-400\' fill=\'none\' viewBox=\'0 0 24 24\' stroke-width=\'1.5\' stroke=\'currentColor\'><path stroke-linecap=\'round\' stroke-linejoin=\'round\' d=\'M4.5 12.75l6 6 9-13.5\' /></svg>';setTimeout(()=>{this.innerHTML='<svg class=\'w-5 h-5\' fill=\'none\' viewBox=\'0 0 24 24\' stroke-width=\'1.5\' stroke=\'currentColor\'><path stroke-linecap=\'round\' stroke-linejoin=\'round\' d=\'M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9.75a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184\' /></svg>'},2000)})" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-700/50 transition-colors" title="Copy to clipboard">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9.75a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <a href="#" class="inline-flex items-center gap-2 px-8 py-3.5 text-base font-semibold rounded-xl bg-brand-500 text-white hover:bg-brand-400 transition-all shadow-lg shadow-brand-500/25 hover:shadow-brand-400/30 hover:-translate-y-0.5">
+            Get Started Free
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </a>
+          <a href="#" class="inline-flex items-center gap-2 px-8 py-3.5 text-base font-semibold rounded-xl border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500 transition-all">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+            </svg>
+            Star on GitHub
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- FOOTER                                                        -->
+  <!-- ============================================================ -->
+  <footer class="border-t border-slate-800/50 bg-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-8">
+        <!-- Brand -->
+        <div class="col-span-2 md:col-span-2">
+          <a href="#" class="flex items-center gap-2 mb-4">
+            <svg class="w-7 h-7 text-brand-400" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+            </svg>
+            <span class="text-lg font-bold text-white">LoadTest<span class="text-brand-400">Platform</span></span>
+          </a>
+          <p class="text-sm text-slate-500 max-w-xs leading-relaxed">
+            AI-powered, open-source load testing for modern engineering teams. From API spec to performance insights in minutes.
+          </p>
+        </div>
+
+        <!-- Product -->
+        <div>
+          <h4 class="text-sm font-semibold text-white mb-4">Product</h4>
+          <ul class="space-y-2.5">
+            <li><a href="#features" class="text-sm text-slate-500 hover:text-slate-300 transition-colors">Features</a></li>
+            <li><a href="#pricing" class="text-sm text-slate-500 hover:text-slate-300 transition-colors">Pricing</a></li>
+            <li><a href="#comparison" class="text-sm text-slate-500 hover:text-slate-300 transition-colors">Compare</a></li>
+            <li><a href="#" class="text-sm text-slate-500 hover:text-slate-300 transition-colors">Changelog</a></li>
+          </ul>
+        </div>
+
+        <!-- Resources -->
+        <div>
+          <h4 class="text-sm font-semibold text-white mb-4">Resources</h4>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="text-sm text-slate-500 hover:text-slate-300 transition-colors">Documentation</a></li>
+            <li><a href="#" class="text-sm text-slate-500 hover:text-slate-300 transition-colors">API Reference</a></li>
+            <li><a href="#" class="text-sm text-slate-500 hover:text-slate-300 transition-colors">Community</a></li>
+            <li><a href="#" class="text-sm text-slate-500 hover:text-slate-300 transition-colors">Blog</a></li>
+          </ul>
+        </div>
+
+        <!-- Connect -->
+        <div>
+          <h4 class="text-sm font-semibold text-white mb-4">Connect</h4>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="text-sm text-slate-500 hover:text-slate-300 transition-colors">GitHub</a></li>
+            <li><a href="#" class="text-sm text-slate-500 hover:text-slate-300 transition-colors">Discord</a></li>
+            <li><a href="#" class="text-sm text-slate-500 hover:text-slate-300 transition-colors">Twitter / X</a></li>
+            <li><a href="mailto:hello@loadtestplatform.dev" class="text-sm text-slate-500 hover:text-slate-300 transition-colors">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-12 pt-8 border-t border-slate-800/50 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-xs text-slate-600">&copy; 2025 LoadTest Platform. All rights reserved.</p>
+        <div class="flex items-center gap-6">
+          <a href="#" class="text-xs text-slate-600 hover:text-slate-400 transition-colors">Privacy Policy</a>
+          <a href="#" class="text-xs text-slate-600 hover:text-slate-400 transition-colors">Terms of Service</a>
+          <a href="#" class="text-xs text-slate-600 hover:text-slate-400 transition-colors">License (MIT)</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================ -->
+  <!-- SCROLL REVEAL SCRIPT (vanilla JS, no frameworks)              -->
+  <!-- ============================================================ -->
+  <script>
+    // Intersection Observer for scroll-triggered animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    });
+
+    // Observe all reveal elements
+    document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Navbar background on scroll
+    let lastScroll = 0;
+    window.addEventListener('scroll', () => {
+      const navbar = document.getElementById('navbar');
+      const scrollY = window.scrollY;
+
+      if (scrollY > 100) {
+        navbar.classList.add('shadow-lg', 'shadow-slate-950/50');
+      } else {
+        navbar.classList.remove('shadow-lg', 'shadow-slate-950/50');
+      }
+
+      lastScroll = scrollY;
+    }, { passive: true });
+
+    // Close mobile menu on link click
+    document.querySelectorAll('#mobile-menu a').forEach(link => {
+      link.addEventListener('click', () => {
+        document.getElementById('mobile-menu').classList.remove('open');
+      });
+    });
+  </script>
+</body>
+</html>

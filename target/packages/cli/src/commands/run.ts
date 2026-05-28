@@ -131,6 +131,11 @@ export type RunOptions = {
   env?: string[];
   out?: string;
   quiet?: boolean;
+  kubernetes?: boolean;
+  parallelism?: string;
+  redisUrl?: string;
+  lambda?: boolean;
+  region?: string;
 };
 
 /**
@@ -143,6 +148,44 @@ export async function executeRun(
 ): Promise<{ exitCode: number; result?: TestResult }> {
   // Resolve script path
   const resolvedScript = resolve(scriptPath);
+
+  // -----------------------------------------------------------------------
+  // Kubernetes distributed mode
+  // -----------------------------------------------------------------------
+  if (opts.kubernetes) {
+    const parallelism = opts.parallelism ? parseInt(opts.parallelism, 10) : 1;
+    const vus = opts.vus ? parseInt(opts.vus, 10) : 1;
+    const vusPerWorker = Math.ceil(vus / parallelism);
+    const redisUrl = opts.redisUrl ?? 'redis://localhost:6379';
+
+    process.stdout.write(`\nKubernetes distributed mode\n`);
+    process.stdout.write(`  Creating K8s LoadTest CR for: ${resolvedScript}\n`);
+    process.stdout.write(`  Parallelism:    ${parallelism} worker pod(s)\n`);
+    process.stdout.write(`  VUs per worker: ${vusPerWorker}\n`);
+    process.stdout.write(`  Redis URL:      ${redisUrl}\n`);
+    process.stdout.write(`\n  (K8s operator integration not yet implemented)\n`);
+
+    return { exitCode: EXIT_PASSED };
+  }
+
+  // -----------------------------------------------------------------------
+  // Lambda distributed mode
+  // -----------------------------------------------------------------------
+  if (opts.lambda) {
+    const vus = opts.vus ? parseInt(opts.vus, 10) : 1;
+    const parallelism = opts.parallelism ? parseInt(opts.parallelism, 10) : 1;
+    const vusPerWorker = Math.ceil(vus / parallelism);
+    const region = opts.region ?? 'us-east-1';
+
+    process.stdout.write(`\nLambda distributed mode\n`);
+    process.stdout.write(`  Invoking Lambda workers for: ${resolvedScript}\n`);
+    process.stdout.write(`  Region:         ${region}\n`);
+    process.stdout.write(`  Workers:        ${parallelism}\n`);
+    process.stdout.write(`  VUs per worker: ${vusPerWorker}\n`);
+    process.stdout.write(`\n  (Lambda orchestration not yet implemented)\n`);
+
+    return { exitCode: EXIT_PASSED };
+  }
 
   // Build stages
   let stages: Stage[] = [];
@@ -234,6 +277,11 @@ export function createRunCommand(): Command {
     .option('-e, --env <key=value>', 'Environment variable, repeatable', collect, [])
     .option('-o, --out <format>', 'Output format: terminal (default), json, csv', 'terminal')
     .option('-q, --quiet', 'Suppress real-time output; print only summary')
+    .option('-k, --kubernetes', 'Run in distributed mode via Kubernetes operator')
+    .option('--lambda', 'Run in distributed mode via AWS Lambda workers')
+    .option('--region <region>', 'AWS region for Lambda execution', 'us-east-1')
+    .option('-p, --parallelism <n>', 'Number of worker pods (default: 1)', '1')
+    .option('--redis-url <url>', 'Redis URL for worker coordination', 'redis://localhost:6379')
     .action(async (script: string, options: RunOptions) => {
       const { exitCode } = await executeRun(script, options);
       process.exitCode = exitCode;

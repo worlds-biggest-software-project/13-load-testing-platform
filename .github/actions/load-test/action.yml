@@ -1,0 +1,27 @@
+name: 'Load Test'
+description: 'Run a load test and report results as a PR comment'
+inputs:
+  api-url:
+    description: 'Load testing platform API URL'
+    required: true
+  api-token:
+    description: 'API token (lt_ prefixed)'
+    required: true
+  scenario-id:
+    description: 'Scenario ID to execute'
+    required: true
+  project-id:
+    description: 'Project ID'
+    required: true
+  duration:
+    description: 'Test duration (e.g., 60s, 5m)'
+    default: '60s'
+  vus:
+    description: 'Target virtual users'
+    default: '10'
+  fail-on-regression:
+    description: 'Fail the check if regression detected'
+    default: 'true'
+runs:
+  using: 'node20'
+  main: 'index.js'
